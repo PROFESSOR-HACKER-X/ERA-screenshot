@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website Screenshot — ERA TECH TOOLS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#d9d9d9;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px}
+.wrap{max-width:640px;margin:0 auto}
+.back{display:inline-block;color:#c0c0c0;text-decoration:none;font-size:14px;margin-bottom:12px}
+h1{font-size:22px;color:#f0f0f0;margin-bottom:4px}
+.sub{color:#8a8a8a;font-size:13px;margin-bottom:16px}
+.card{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:16px;margin-bottom:14px;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card h2{font-size:15px;color:#f0f0f0;margin-bottom:6px}
+label{display:block;font-size:13px;color:#a8a8a8;margin:10px 0 6px}
+input,select{width:100%;background:#1a1a1a;border:1px solid #333;border-radius:10px;color:#eee;padding:12px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:#c0c0c0;box-shadow:0 0 0 3px rgba(192,192,192,.15)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1 1 30%;background:#c0c0c0;color:#000;border:none;border-radius:10px;font-weight:700;font-size:14px;min-height:44px;padding:10px 8px;cursor:pointer;transition:transform .1s;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:active{transform:scale(.97)}
+.btn.dark{background:#222;color:#d9d9d9;border:1px solid #3a3a3a}
+.btn:disabled{opacity:.5}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px}
+.mut{color:#8a8a8a;font-size:13px}
+img.prev{max-width:100%;border-radius:10px;border:1px solid #2a2a2a;margin-top:12px}
+img.fav{width:128px;height:128px;border-radius:10px;border:1px solid #2a2a2a;margin-top:12px;background:#1a1a1a}
+footer{text-align:center;margin-top:22px;padding-bottom:10px}
+.brand{color:#8a8a8a;font-size:12px;line-height:1.7;margin-bottom:12px}
+.ch-btn{display:inline-flex;align-items:center;justify-content:center;background:#c0c0c0;color:#000;font-weight:700;padding:13px 22px;border-radius:10px;min-height:48px;text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← Back to Tools</a>
+<h1>Website Screenshot</h1>
+<div class="sub">Take a screenshot of any public website, and grab its icon (favicon).</div>
+<div class="card">
+<h2>Screenshot</h2>
+<label>Website URL</label>
+<input id="url" type="text" placeholder="https://example.com">
+<label>Width</label>
+<select id="w"><option value="400">400 px — small</option><option value="800" selected>800 px — medium</option><option value="1200">1200 px — large</option></select>
+<label>Page length</label>
+<select id="full"><option value="">Visible part only</option><option value="fullpage">Full page</option></select>
+<div class="btnrow"><button class="btn" id="go">Take Screenshot</button></div>
+<div class="err" id="err"></div>
+<div class="mut" id="status" style="margin-top:10px"></div>
+<div id="res"></div>
+</div>
+<div class="card">
+<h2>Site Icon (Favicon) Grabber</h2>
+<label>Website domain</label>
+<input id="dom" type="text" placeholder="e.g. youtube.com">
+<div class="btnrow"><button class="btn" id="fgo">Get Icon</button></div>
+<div class="err" id="ferr"></div>
+<div id="fres"></div>
+</div>
+<footer>
+<div class="brand">DEVELOPER : PROFESSOR | PARI<br>TEAM : ERA | FAMILY</div>
+<a class="ch-btn" href="https://whatsapp.com/channel/0029VbBGjOwHLHQS9vUIIl27" target="_blank" rel="noopener">★ Join WhatsApp Channel</a>
+</footer>
+</div>
+<script>
+var $=function(id){return document.getElementById(id);};
+function normUrl(u){u=String(u||'').trim();if(!u)return null;if(!/^https?:\/\//i.test(u))u='https://'+u;try{return new URL(u).href;}catch(e){return null;}}
+async function dl(url,name,btn){
+btn.disabled=true;var old=btn.textContent;btn.textContent='Downloading...';
+try{
+var r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
+var b=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+btn.textContent='Saved ✓';
+}catch(e){window.open(url,'_blank');btn.textContent='Opened — long-press to save';}
+setTimeout(function(){btn.disabled=false;btn.textContent=old;},2500);
+}
+$('go').addEventListener('click',function(){
+var u=normUrl($('url').value);
+if(!u){$('err').textContent='Enter a valid website address.';$('res').innerHTML='';return;}
+$('err').textContent='';$('status').textContent='Taking screenshot... first time can take up to 30 seconds.';
+var parts='https://image.thum.io/get/width/'+$('w').value+($('full').value?'/fullpage':'')+'/'+u;
+var host='site';try{host=new URL(u).hostname.replace(/[^a-z0-9.-]/gi,'');}catch(e){}
+$('res').innerHTML='<img class="prev" id="shot" src="'+parts+'" alt="">';
+var img=$('shot');
+img.onload=function(){
+$('status').textContent='Screenshot ready ✓';
+var d=document.createElement('div');d.className='btnrow';
+d.innerHTML='<button class="btn">Download PNG</button><a class="btn dark" target="_blank" rel="noopener" href="'+parts+'">Open Full</a>';
+$('res').appendChild(d);
+d.querySelector('button').addEventListener('click',function(){dl(parts,'screenshot-'+host+'.png',this);});
+};
+img.onerror=function(){$('status').textContent='';$('err').textContent='Screenshot failed. The site may block screenshot services, or the address is wrong. Check the URL and try again.';};
+});
+$('url').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click();});
+$('fgo').addEventListener('click',function(){
+var d=$('dom').value.trim().toLowerCase().replace(/^https?:\/\//,'').split('/')[0];
+if(!d||d.indexOf('.')<0){$('ferr').textContent='Enter a domain like youtube.com';$('fres').innerHTML='';return;}
+$('ferr').textContent='';
+var u='https://www.google.com/s2/favicons?domain='+encodeURIComponent(d)+'&sz=256';
+$('fres').innerHTML='<img class="fav" src="'+u+'" alt="" onerror="this.style.display=\'none\';document.getElementById(\'ferr\').textContent=\'No icon found for this domain.\'"><div class="btnrow"><button class="btn" id="fdl">Download Icon</button><a class="btn dark" target="_blank" rel="noopener" href="'+u+'">Open Full</a></div>';
+$('fdl').addEventListener('click',function(){dl(u,'favicon-'+d+'.png',this);});
+});
+$('dom').addEventListener('keydown',function(e){if(e.key==='Enter')$('fgo').click();});
+</script>
+</body>
+</html>
